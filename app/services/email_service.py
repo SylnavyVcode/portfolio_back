@@ -5,11 +5,14 @@ Comportement :
 - un échec d'envoi est loggé mais ne casse JAMAIS le flux appelant
   (inscription, paiement...) — l'email est un effet de bord, pas une étape.
 
-La réinitialisation de mot de passe reste gérée par Supabase Auth
-(email natif), elle n'apparaît donc pas ici.
+Les emails qui contiennent un lien secret (confirmation d'adresse, mot de passe
+oublié, changement d'adresse) sont envoyés par Supabase Auth, pas d'ici.
+Tout texte saisi par un utilisateur passe par `escape` avant d'entrer dans le HTML.
 """
 
 import logging
+from datetime import datetime, timezone
+from html import escape
 
 import httpx
 
@@ -83,12 +86,78 @@ def send_welcome(to_email: str, full_name: str) -> None:
     _send(
         to_email,
         "Bienvenue sur le site de Valmy Mabika 🎉",
-        f"Bienvenue, {first_name} !",
+        f"Bienvenue, {escape(first_name)} !",
         [
             "Votre compte a bien été créé.",
             "Vous pouvez dès maintenant parcourir les formations, constituer votre panier "
             "et suivre vos commandes depuis votre espace personnel.",
             "À très vite !",
+        ],
+    )
+
+
+def _link(path: str, label: str) -> str:
+    return f'<a href="{get_settings().frontend_url}{path}" style="color:#c84a0a;">{label}</a>'
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%d/%m/%Y à %H:%M (UTC)")
+
+
+def _not_you() -> str:
+    return (
+        "Ce n'était pas vous ? "
+        + _link("/forgot-password", "Changez votre mot de passe tout de suite")
+        + " : tous les appareils connectés seront déconnectés."
+    )
+
+
+def send_account_exists(to_email: str) -> None:
+    _send(
+        to_email,
+        "Vous avez déjà un compte",
+        "Vous avez déjà un compte",
+        [
+            "Une inscription vient d'être demandée avec votre adresse, mais elle a déjà un compte.",
+            f"{_link('/auth?mode=login', 'Connectez-vous')} ou "
+            f"{_link('/forgot-password', 'choisissez un nouveau mot de passe')}.",
+            "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email.",
+        ],
+    )
+
+
+def send_new_login(to_email: str, user_agent: str) -> None:
+    _send(
+        to_email,
+        "Nouvelle connexion à votre compte",
+        "Connexion depuis un nouvel appareil",
+        [
+            f"Votre compte a été ouvert le {_now()} depuis un appareil que nous ne connaissons pas.",
+            f"Navigateur : {escape(user_agent[:200]) or 'inconnu'}",
+            _not_you(),
+        ],
+    )
+
+
+def send_password_changed(to_email: str) -> None:
+    _send(
+        to_email,
+        "Votre mot de passe a été modifié",
+        "Mot de passe modifié",
+        [f"Le mot de passe de votre compte a été modifié le {_now()}.", _not_you()],
+    )
+
+
+def send_email_change(to_email: str, new_email: str, *, confirmed: bool) -> None:
+    """Prévient l'ANCIENNE adresse, pour qu'un vol de compte ne passe pas inaperçu."""
+    state = "a été remplacée par" if confirmed else "doit être remplacée, après confirmation, par"
+    _send(
+        to_email,
+        "Changement de l'adresse email de votre compte",
+        "Changement d'adresse email",
+        [
+            f"L'adresse de votre compte {state} <strong>{escape(new_email)}</strong>.",
+            "Ce n'était pas vous ? " + _link("/contact", "Contactez-nous au plus vite") + ".",
         ],
     )
 

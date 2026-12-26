@@ -9,11 +9,14 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     full_name: str = Field(min_length=1, max_length=120)
+    device_id: str | None = Field(default=None, max_length=64)
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+    # Identifiant aléatoire du navigateur : sert à signaler un nouvel appareil
+    device_id: str | None = Field(default=None, max_length=64)
 
 
 class RefreshRequest(BaseModel):
@@ -21,6 +24,10 @@ class RefreshRequest(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResendConfirmationRequest(BaseModel):
     email: EmailStr
 
 
@@ -33,6 +40,11 @@ class ResetPasswordRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class ChangeEmailRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_email: EmailStr
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -76,6 +88,12 @@ class SessionResponse(BaseModel):
 
 
 class RegisterResponse(BaseModel):
+    requires_email_confirmation: bool
+    session: SessionResponse | None = None
+
+
+class ChangeEmailResponse(BaseModel):
+    # True : la nouvelle adresse doit d'abord être confirmée par un lien
     requires_email_confirmation: bool
     session: SessionResponse | None = None
 

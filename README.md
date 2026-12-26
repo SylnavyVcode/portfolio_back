@@ -37,7 +37,7 @@ Le back en ligne a ses propres valeurs pour ces trois lignes : vous pouvez aussi
 Vercel → projet du back → **Settings** → **Environment Variables**.
 
 Tout le reste du fichier (Stripe, Brevo, Flutterwave) peut rester vide : seuls les
-paiements en ligne et les emails ne marcheront pas.
+paiements en ligne et les emails ne marcheront pas (voir « Activer les emails »).
 
 ### Étape 2 — Lancer l'API
 
@@ -107,8 +107,7 @@ Dans Supabase → **SQL Editor**, collez puis exécutez le contenu de chaque fic
    (généré par `supabase/blog_articles/build_seed.py`, relançable sans doublon).
 4. `supabase/seed_courses.sql` — les 12 formations (prix EUR à ajuster).
 
-Puis, toujours dans Supabase, **Authentication → URL Configuration** : renseignez la
-Site URL (adresse du front) et ajoutez `<front>/reset-password` aux Redirect URLs.
+Puis suivez « Activer les emails » ci-dessous.
 
 ### Devenir administrateur
 
@@ -120,6 +119,36 @@ where id = (select id from auth.users where email = 'valmymabika@gmail.com');
 ```
 
 Déconnectez-vous puis reconnectez-vous : les onglets Blog, Catalogue et Ventes apparaissent.
+
+## Activer les emails
+
+Deux services envoient des emails, tous deux par un même compte [Brevo](https://app.brevo.com) :
+
+| Qui envoie | Quels emails |
+|---|---|
+| Supabase | confirmation d'inscription, mot de passe oublié, confirmation d'une nouvelle adresse |
+| Ce back | bienvenue, nouvelle connexion, mot de passe modifié, adresse modifiée, commandes |
+
+Sans ces réglages, **Supabase n'écrit qu'aux membres de votre équipe** (2 emails par heure) et le
+back n'envoie rien.
+
+**1. Dans Brevo**
+- *Senders* : ajoutez et validez l'adresse d'expédition.
+- *SMTP & API* : créez une clé **API** (`xkeysib-…`, pour le back) et une clé **SMTP** (pour Supabase).
+
+**2. Dans Supabase → Authentication**
+- *Emails → SMTP Settings* : activez le SMTP personnalisé. Host `smtp-relay.brevo.com`, port `587`,
+  identifiant SMTP affiché par Brevo, clé **SMTP** en mot de passe, expéditeur validé à l'étape 1.
+- *URL Configuration* : Site URL = adresse du site ; Redirect URLs = `<site>/**` et
+  `http://localhost:5173/**`.
+- *Sign In / Providers → Email* : activez **Confirm email**, en dernier, une fois le SMTP testé avec
+  « Mot de passe oublié ». Sans cette option, n'importe qui peut s'inscrire avec l'adresse d'un autre.
+
+**3. Dans Vercel → projet du back → Environment Variables** (et dans `.env` en local)
+- `BREVO_API_KEY`, `EMAIL_SENDER_NAME`, `EMAIL_SENDER_ADDRESS` ;
+- `FRONTEND_URL` = adresse publique du site, sans `/` final : elle sert aux liens des emails.
+
+Redéployez, puis suivez la partie « Comptes » de la checklist en bas de page.
 
 ## Structure
 
@@ -148,13 +177,15 @@ Swagger généré automatiquement sur `/api/docs`. Niveaux d'accès :
 
 | Méthode | Path | Description | Accès |
 |---|---|---|---|
-| POST | `/register` | Inscription (email de bienvenue ; confirmation email Supabase si activée) | Public |
-| POST | `/login` | Connexion → tokens de session + user (avec rôle) | Public |
+| POST | `/register` | Inscription ; lien de confirmation si l'option est active, sinon email de bienvenue | Public |
+| POST | `/resend-confirmation` | Renvoie le lien de confirmation | Public |
+| POST | `/login` | Connexion → tokens de session + user (avec rôle) ; email si l'appareil est inconnu | Public |
 | POST | `/refresh` | Renouvelle la session avec le refresh token | Public |
-| POST | `/logout` | Révoque la session côté serveur | Connecté |
+| POST | `/logout` | Ferme la session de cet appareil | Connecté |
 | POST | `/forgot-password` | Envoie l'email de réinitialisation (Supabase) | Public |
-| POST | `/reset-password` | Fixe le nouveau mot de passe (token du lien email) | Public |
-| POST | `/change-password` | Change le mot de passe (vérifie l'actuel) | Connecté |
+| POST | `/reset-password` | Fixe le nouveau mot de passe (lien email de moins d'une heure), ferme toutes les sessions | Public |
+| POST | `/change-password` | Change le mot de passe (vérifie l'actuel), ferme les autres sessions → nouvelle session | Connecté |
+| POST | `/change-email` | Change l'adresse (vérifie le mot de passe), après confirmation par lien | Connecté |
 | GET | `/me` | Utilisateur courant + profil | Connecté |
 | PUT | `/me/profile` | Met à jour le profil | Connecté |
 
@@ -233,10 +264,12 @@ puis redéployer.
 ## Checklist de tests manuels avant mise en production
 
 **Comptes**
-- [ ] Inscription → email de bienvenue reçu (+ email de confirmation Supabase si activé)
+- [ ] Inscription avec une adresse hors équipe Supabase → lien reçu → adresse confirmée → connexion
 - [ ] Connexion / déconnexion / session conservée après refresh de la page
 - [ ] Mot de passe oublié → email reçu → lien → nouveau mot de passe → reconnexion
-- [ ] Changement de mot de passe (mauvais mot de passe actuel refusé)
+- [ ] Changement de mot de passe (mauvais mot de passe actuel refusé) → email d'alerte reçu
+- [ ] Changement d'adresse → lien reçu à la nouvelle, alerte à l'ancienne
+- [ ] Connexion depuis un autre navigateur → email « Nouvelle connexion »
 - [ ] Modification du profil persistée
 - [ ] Un compte non-admin ne voit pas les onglets admin et reçoit 403 sur `/api/admin/*`
 
