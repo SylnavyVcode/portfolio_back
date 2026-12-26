@@ -74,7 +74,7 @@ Le code et le `.env` sont surveillés : l'API redémarre seule quand vous les en
 | `.venv/bin/uvicorn` ou `pip` : *No such file or directory* | le dossier du projet a été déplacé ou renommé | utiliser `./start.sh`, qui n'en dépend pas |
 | `Le port 8000 est déjà utilisé` | l'API tourne déjà dans un autre terminal | l'utiliser, ou `fuser -k 8000/tcp` puis `./start.sh` |
 | `./start.sh` : *Permission denied* | droit d'exécution perdu | `chmod +x start.sh` |
-| Le site affiche une erreur CORS | le site n'est pas sur le port 5173 | ajouter son adresse à `CORS_ORIGINS` dans `.env` |
+| Le site affiche une erreur CORS ou « Le serveur ne répond pas » | le site n'est pas sur le port 5173 (occupé par un autre projet) | ajouter son adresse à `CORS_ORIGINS` dans `.env`, et la mettre dans `FRONTEND_URL` |
 
 Sans clés sous la main, on peut lancer le site seul, relié à l'API en ligne :
 `npm run dev:online` dans `portfolio-frontend`.
@@ -122,33 +122,145 @@ Déconnectez-vous puis reconnectez-vous : les onglets Blog, Catalogue et Ventes 
 
 ## Activer les emails
 
+Comptez une vingtaine de minutes. Suivez les étapes **dans l'ordre** : chacune prépare la suivante.
+
 Deux services envoient des emails, tous deux par un même compte [Brevo](https://app.brevo.com) :
 
-| Qui envoie | Quels emails |
-|---|---|
-| Supabase | confirmation d'inscription, mot de passe oublié, confirmation d'une nouvelle adresse |
-| Ce back | bienvenue, nouvelle connexion, mot de passe modifié, adresse modifiée, commandes |
+| Qui envoie | Quels emails | Clé Brevo utilisée |
+|---|---|---|
+| Supabase | confirmation d'inscription, mot de passe oublié, confirmation d'une nouvelle adresse | clé **SMTP** |
+| Ce back | bienvenue, nouvelle connexion, mot de passe ou adresse modifiés, commandes | clé **API** |
 
-Sans ces réglages, **Supabase n'écrit qu'aux membres de votre équipe** (2 emails par heure) et le
-back n'envoie rien.
+Sans ces réglages, Supabase n'écrit qu'aux membres de votre équipe (2 emails par heure) et le back
+n'envoie rien.
 
-**1. Dans Brevo**
-- *Senders* : ajoutez et validez l'adresse d'expédition.
-- *SMTP & API* : créez une clé **API** (`xkeysib-…`, pour le back) et une clé **SMTP** (pour Supabase).
+> ⚠ Les deux clés sont secrètes : jamais dans le code, un message ou une capture d'écran.
 
-**2. Dans Supabase → Authentication**
-- *Emails → SMTP Settings* : activez le SMTP personnalisé. Host `smtp-relay.brevo.com`, port `587`,
-  identifiant SMTP affiché par Brevo, clé **SMTP** en mot de passe, expéditeur validé à l'étape 1.
-- *URL Configuration* : Site URL = adresse du site ; Redirect URLs = `<site>/**` et
-  `http://localhost:5173/**`.
-- *Sign In / Providers → Email* : activez **Confirm email**, en dernier, une fois le SMTP testé avec
-  « Mot de passe oublié ». Sans cette option, n'importe qui peut s'inscrire avec l'adresse d'un autre.
+### Étape 1 — Brevo : l'expéditeur et la clé API
 
-**3. Dans Vercel → projet du back → Environment Variables** (et dans `.env` en local)
-- `BREVO_API_KEY`, `EMAIL_SENDER_NAME`, `EMAIL_SENDER_ADDRESS` ;
-- `FRONTEND_URL` = adresse publique du site, sans `/` final : elle sert aux liens des emails.
+1. Dans la page des expéditeurs (*Senders*), ajoutez l'adresse d'expédition et validez-la.
+   Une adresse Gmail suffit pour commencer, mais des emails peuvent arriver dans les
+   indésirables ; une adresse à votre nom de domaine est préférable ensuite.
+2. Dans **Settings → SMTP & API**, créez une clé **API**. Elle commence par `xkeysib-`.
+3. Remplissez ces lignes du fichier `.env` :
 
-Redéployez, puis suivez la partie « Comptes » de la checklist en bas de page.
+   ```bash
+   BREVO_API_KEY=            # la clé xkeysib-…
+   EMAIL_SENDER_NAME=        # le nom que verra le destinataire
+   EMAIL_SENDER_ADDRESS=     # l'adresse validée au point 1
+   ```
+
+### Étape 2 — Brevo : lever le blocage des adresses IP
+
+Brevo peut refuser une clé valide parce qu'elle est utilisée depuis une adresse IP inconnue. Vercel et
+Supabase n'envoient pas depuis votre ordinateur : autoriser votre seule adresse ne suffit pas.
+
+1. Ouvrez https://app.brevo.com/security/authorised_ips
+2. Ligne **API keys** : cliquez sur **Deactivate for API keys**.
+3. Les lignes **API keys** et **SMTP keys** doivent toutes deux afficher **Deactivated**.
+   Ne cliquez pas sur « Activate for SMTP keys ».
+
+En contrepartie, une personne qui obtiendrait la clé pourrait l'utiliser de n'importe où. En cas de
+doute, supprimez-la dans Brevo et créez-en une autre.
+
+### Étape 3 — Relier Brevo à Supabase
+
+1. Dans Brevo, ouvrez https://app.brevo.com/settings/keys/smtp
+2. Notez l'identifiant (**Login**), qui finit par `@smtp-brevo.com`.
+3. Cliquez sur **Generate SMTP key**, nommez-la `supabase`, copiez-la et gardez la page ouverte.
+4. Dans Supabase, ouvrez https://supabase.com/dashboard/project/_/auth/smtp et choisissez le projet.
+5. Activez **Enable custom SMTP**, puis remplissez :
+
+   | Champ | Valeur |
+   |---|---|
+   | Sender email address | la même adresse que `EMAIL_SENDER_ADDRESS` |
+   | Sender name | la même valeur que `EMAIL_SENDER_NAME` |
+   | Host | `smtp-relay.brevo.com` |
+   | Port number | `587` |
+   | Username | l'identifiant en `@smtp-brevo.com`, **pas** votre adresse email |
+   | Password | la clé **SMTP**, pas la clé API |
+
+6. Cliquez sur **Save changes**.
+
+### Étape 4 — Supabase : autoriser les liens des emails
+
+Un lien vers une adresse absente de cette liste renvoie sur l'accueil au lieu de la bonne page.
+
+1. Ouvrez https://supabase.com/dashboard/project/_/auth/url-configuration
+2. **Site URL** : `https://portfolio-sv-nine.vercel.app`
+3. **Redirect URLs** : ajoutez, avec les deux étoiles à la fin :
+   - `https://portfolio-sv-nine.vercel.app/**`
+   - `http://localhost:5173/**`
+   - `http://localhost:5174/**`
+4. Enregistrez.
+
+### Étape 5 — Tester en local
+
+Regardez d'abord **quelle adresse affiche `npm run dev`**. Si un autre projet occupe déjà le port 5173,
+Vite prend 5174. Le `.env` du back doit alors suivre :
+
+```bash
+FRONTEND_URL=http://localhost:5174
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174
+```
+
+1. Ouvrez la page `/forgot-password` du site, entrez l'adresse de votre compte et validez **une seule
+   fois** : Supabase impose une minute entre deux envois.
+2. Regardez votre boîte et les indésirables. Les emails de Supabase sont en anglais.
+3. Cliquez sur le lien, choisissez un mot de passe, connectez-vous.
+4. Un second email, « Votre mot de passe a été modifié », doit arriver : il vient du back.
+
+Le premier email prouve que Supabase est bien réglé (étape 3), le second que le back l'est (étapes 1
+et 2). Avec les clés du projet en ligne, le mot de passe change aussi sur le site en ligne.
+
+### Étape 6 — Vercel : activer les emails du site en ligne
+
+Le `.env` ne part jamais en ligne : ses valeurs sont à recopier.
+
+1. Dans Vercel, ouvrez le projet du **back**, puis **Settings → Environment Variables**.
+2. Pour **Production**, ajoutez ou modifiez :
+
+   | Nom | Valeur |
+   |---|---|
+   | `BREVO_API_KEY` | celle du `.env` |
+   | `EMAIL_SENDER_NAME` | celle du `.env` |
+   | `EMAIL_SENDER_ADDRESS` | celle du `.env` |
+   | `FRONTEND_URL` | `https://portfolio-sv-nine.vercel.app`, sans `/` final et **jamais** `localhost` |
+
+3. Dans **Deployments**, menu **⋯** du premier déploiement → **Redeploy**. Sans cela, les nouvelles
+   valeurs ne sont pas prises en compte.
+4. Refaites le test de l'étape 5 sur le site en ligne.
+
+### Étape 7 — Supabase : exiger la confirmation d'adresse
+
+**En dernier**, une fois les tests réussis : sinon, les nouveaux inscrits attendraient un lien qui
+n'arrive jamais. Sans cette option, n'importe qui peut s'inscrire avec l'adresse d'un autre.
+
+1. Dans Supabase, **Authentication → Sign In / Providers → Email** : activez **Confirm email**.
+2. Inscrivez-vous sur le site avec une adresse de test : le lien doit arriver, et la connexion être
+   refusée tant qu'il n'est pas ouvert.
+
+> ⚠ Une boîte jetable (yopmail…) est lisible par tous : utile pour un compte de test, **jamais pour un
+> administrateur**, dont n'importe qui pourrait alors changer le mot de passe. Pour voir les
+> administrateurs, dans le SQL Editor :
+>
+> ```sql
+> select u.email from auth.users u join public.profiles p on p.id = u.id where p.role = 'admin';
+> ```
+
+### Si un email n'arrive pas
+
+| Ce que vous voyez | Cause probable | Solution |
+|---|---|---|
+| « Le serveur ne répond pas » sur le site | l'API est arrêtée, ou n'autorise pas l'adresse du site | lancer `./start.sh` ; vérifier `CORS_ORIGINS` (étape 5) |
+| « Email envoyé » mais rien n'arrive | adresse sans compte, ou SMTP refusé. Le site affiche toujours ce message, pour ne pas révéler qui a un compte | vérifier l'adresse, les indésirables, puis l'étape 3 |
+| `Envoi d'email impossible` et `401` dans le terminal du back | adresse IP bloquée, ou clé API fausse | étape 2, puis étape 1 |
+| `[email désactivé]` dans le terminal du back | clé API ou expéditeur vide | étape 1, ou étape 6 pour le site en ligne |
+| Le lien ouvre l'accueil | adresse absente des Redirect URLs | étape 4 |
+| Le lien ouvre `localhost` depuis le site en ligne | `FRONTEND_URL` mal réglée dans Vercel | étape 6 |
+| « Ce lien a expiré ou a déjà servi » | lien trop ancien ou déjà ouvert | en demander un nouveau |
+
+L'historique des envois se trouve dans Brevo, **Transactional → Email logs**.
 
 ## Structure
 
