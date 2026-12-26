@@ -115,7 +115,7 @@ def build_sql(articles: list[dict]) -> str:
         for slug, old in OLD_IMAGES.items()
     )
     return f"""-- ============================================================================
--- SEED BLOG DATA — 6 articles : data, automatisation Python, statistiques.
+-- SEED BLOG DATA — {len(articles)} articles : data, automatisation, statistiques, tests, web.
 -- Fichier généré par blog_articles/build_seed.py : ne pas le modifier à la main.
 -- Idempotent : les slugs déjà présents sont ignorés, et l'image d'un ancien
 -- article n'est changée que si elle a encore sa valeur d'origine.

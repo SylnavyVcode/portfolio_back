@@ -25,7 +25,9 @@ cp .env.example .env        # puis remplir les clés (voir .env.example, tout y 
 ### Base de données (à exécuter une fois, dans le SQL Editor Supabase)
 
 1. `supabase/schema.sql` — tables, triggers, politiques RLS.
-2. `supabase/seed_blog.sql` — les 6 articles du blog.
+2. `supabase/seed_blog.sql` — les 6 premiers articles du blog, puis
+   `supabase/seed_blog_data.sql` — 8 articles data, automatisation, statistiques, tests et web
+   (généré par `supabase/blog_articles/build_seed.py`, relançable sans doublon).
 3. `supabase/seed_courses.sql` — les 12 formations (prix EUR à ajuster).
 4. Créer votre compte via `/auth` du site, puis vous promouvoir admin :
    ```sql

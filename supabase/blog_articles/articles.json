@@ -1,7 +1,10 @@
 [
   {
     "slug": "automatiser-rapport-excel-python",
-    "category": { "fr": "Automatisation", "en": "Automation" },
+    "category": {
+      "fr": "Automatisation",
+      "en": "Automation"
+    },
     "title": {
       "fr": "Automatiser un rapport Excel mensuel avec Python",
       "en": "Automate a Monthly Excel Report with Python"
@@ -14,8 +17,28 @@
     "published_at": "2026-12-26"
   },
   {
+    "slug": "tests-automatises-python-pytest",
+    "category": {
+      "fr": "QA / Tests",
+      "en": "QA / Testing"
+    },
+    "title": {
+      "fr": "Tests automatisés en Python : bien débuter avec pytest",
+      "en": "Automated Tests in Python: Getting Started with pytest"
+    },
+    "excerpt": {
+      "fr": "Écrivez vos premiers tests Python avec pytest sur un cas concret : lire des montants, trouver un défaut invisible, le corriger et éviter son retour.",
+      "en": "Write your first Python tests with pytest on a real case: read amounts, find a defect the eye cannot see, fix it and make sure it never comes back."
+    },
+    "featured": false,
+    "published_at": "2026-12-23"
+  },
+  {
     "slug": "nettoyer-donnees-pandas",
-    "category": { "fr": "Data", "en": "Data" },
+    "category": {
+      "fr": "Data",
+      "en": "Data"
+    },
     "title": {
       "fr": "Nettoyer des données avec pandas : la méthode en 6 étapes",
       "en": "Cleaning Data with pandas: A 6-Step Method"
@@ -28,8 +51,28 @@
     "published_at": "2026-12-20"
   },
   {
+    "slug": "accelerer-site-web-images-cls",
+    "category": {
+      "fr": "Web Dev",
+      "en": "Web Dev"
+    },
+    "title": {
+      "fr": "Accélérer un site web : trois corrections mesurées",
+      "en": "Speed Up a Website: Three Measured Fixes"
+    },
+    "excerpt": {
+      "fr": "Image de 10 Mo, page qui saute, photo principale trop lente : trois corrections faites sur un vrai site, avec la méthode pour mesurer leur effet.",
+      "en": "A 10 MB image, a page that jumps, a main photo that loads late: three fixes made on a real website, with the method used to measure their effect."
+    },
+    "featured": false,
+    "published_at": "2026-12-16"
+  },
+  {
     "slug": "pipeline-etl-python-sql",
-    "category": { "fr": "Data", "en": "Data" },
+    "category": {
+      "fr": "Data",
+      "en": "Data"
+    },
     "title": {
       "fr": "Construire un pipeline ETL fiable avec Python et SQL",
       "en": "Build a Reliable ETL Pipeline with Python and SQL"
@@ -43,7 +86,10 @@
   },
   {
     "slug": "automatiser-taches-repetitives-python",
-    "category": { "fr": "Automatisation", "en": "Automation" },
+    "category": {
+      "fr": "Automatisation",
+      "en": "Automation"
+    },
     "title": {
       "fr": "Automatiser les tâches répétitives avec Python, sans risque",
       "en": "Automate Repetitive Tasks with Python, Safely"
@@ -57,7 +103,10 @@
   },
   {
     "slug": "tableau-de-bord-kpi-utiles",
-    "category": { "fr": "Data", "en": "Data" },
+    "category": {
+      "fr": "Data",
+      "en": "Data"
+    },
     "title": {
       "fr": "Tableau de bord : choisir des KPI qui aident à décider",
       "en": "Dashboards: Choosing KPIs That Help You Decide"
@@ -71,7 +120,10 @@
   },
   {
     "slug": "statistiques-moyenne-mediane-ecart-type",
-    "category": { "fr": "Statistiques", "en": "Statistics" },
+    "category": {
+      "fr": "Statistiques",
+      "en": "Statistics"
+    },
     "title": {
       "fr": "Moyenne, médiane, écart-type : bien lire vos chiffres",
       "en": "Mean, Median, Standard Deviation: Read Your Numbers"
