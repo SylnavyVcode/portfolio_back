@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "automatiser-rapport-excel-python",
+    "category": { "fr": "Automatisation", "en": "Automation" },
+    "title": {
+      "fr": "Automatiser un rapport Excel mensuel avec Python",
+      "en": "Automate a Monthly Excel Report with Python"
+    },
+    "excerpt": {
+      "fr": "Lisez un export de ventes, calculez les totaux et créez un fichier Excel avec graphique grâce à Python, avec un contrôle automatique avant l'envoi.",
+      "en": "Read a sales export, calculate totals and build an Excel file with a chart using Python, including an automatic check before you send the report."
+    },
+    "featured": true,
+    "published_at": "2026-12-26"
+  },
+  {
+    "slug": "nettoyer-donnees-pandas",
+    "category": { "fr": "Data", "en": "Data" },
+    "title": {
+      "fr": "Nettoyer des données avec pandas : la méthode en 6 étapes",
+      "en": "Cleaning Data with pandas: A 6-Step Method"
+    },
+    "excerpt": {
+      "fr": "Doublons, dates ambiguës, montants en texte, valeurs manquantes : une méthode pas à pas avec pandas pour nettoyer un fichier sans fausser les totaux.",
+      "en": "Duplicates, ambiguous dates, amounts stored as text, missing values: a step-by-step pandas method to clean a file without distorting the totals."
+    },
+    "featured": false,
+    "published_at": "2026-12-20"
+  },
+  {
+    "slug": "pipeline-etl-python-sql",
+    "category": { "fr": "Data", "en": "Data" },
+    "title": {
+      "fr": "Construire un pipeline ETL fiable avec Python et SQL",
+      "en": "Build a Reliable ETL Pipeline with Python and SQL"
+    },
+    "excerpt": {
+      "fr": "Du fichier CSV à la base SQL : un petit pipeline ETL en Python, relançable sans créer de doublons, avec journal et suivi clair des lignes rejetées.",
+      "en": "From CSV file to SQL database: a small Python ETL pipeline you can run again without creating duplicates, with a log and clear rejected rows."
+    },
+    "featured": false,
+    "published_at": "2026-12-13"
+  },
+  {
+    "slug": "automatiser-taches-repetitives-python",
+    "category": { "fr": "Automatisation", "en": "Automation" },
+    "title": {
+      "fr": "Automatiser les tâches répétitives avec Python, sans risque",
+      "en": "Automate Repetitive Tasks with Python, Safely"
+    },
+    "excerpt": {
+      "fr": "Quelles tâches automatiser, lesquelles laisser de côté, et comment écrire un script Python prudent : simulation, journal, puis exécution programmée.",
+      "en": "Which tasks to automate, which ones to leave alone, and how to write a careful Python script: dry run, log file, then a scheduled daily job."
+    },
+    "featured": false,
+    "published_at": "2026-12-07"
+  },
+  {
+    "slug": "tableau-de-bord-kpi-utiles",
+    "category": { "fr": "Data", "en": "Data" },
+    "title": {
+      "fr": "Tableau de bord : choisir des KPI qui aident à décider",
+      "en": "Dashboards: Choosing KPIs That Help You Decide"
+    },
+    "excerpt": {
+      "fr": "Un bon KPI déclenche une décision. Apprenez à en choisir trois à cinq, à les définir, à les calculer en SQL et à leur associer un seuil d'action.",
+      "en": "A good KPI triggers a decision. Learn how to choose three to five of them, define them, calculate them in SQL and give each one an action level."
+    },
+    "featured": false,
+    "published_at": "2026-12-01"
+  },
+  {
+    "slug": "statistiques-moyenne-mediane-ecart-type",
+    "category": { "fr": "Statistiques", "en": "Statistics" },
+    "title": {
+      "fr": "Moyenne, médiane, écart-type : bien lire vos chiffres",
+      "en": "Mean, Median, Standard Deviation: Read Your Numbers"
+    },
+    "excerpt": {
+      "fr": "Moyenne, médiane, écart-type et intervalle de confiance expliqués avec un exemple simple, et cinq pièges à éviter avant de tirer une conclusion.",
+      "en": "Mean, median, standard deviation and confidence intervals explained with one simple example, plus five traps to avoid before drawing a conclusion."
+    },
+    "featured": true,
+    "published_at": "2026-11-24"
+  }
+]
