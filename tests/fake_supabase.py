@@ -26,6 +26,7 @@ class FakeSupabase:
         self.secret = jwt_secret
         self.confirm_email = True
         self.down = False
+        self.saw_pkce = False  # une demande de lien « pkce » a été reçue
         self.users: dict[str, dict] = {}
         self.sessions: dict[str, dict] = {}  # refresh token -> session
         self.mails: list[dict] = []  # emails envoyés par Supabase lui-même
@@ -122,6 +123,7 @@ class FakeSupabase:
 
         route = path.removeprefix("/auth/v1/")
         redirect = query.get("redirect_to")
+        self.saw_pkce |= bool(body.get("code_challenge"))
 
         if route == "signup":
             existing = self.by_email(body["email"])

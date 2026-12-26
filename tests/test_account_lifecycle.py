@@ -31,7 +31,7 @@ def sent(monkeypatch):
     """Emails envoyés par le back : liste de (destinataire, sujet, html)."""
     mails = []
     monkeypatch.setattr(
-        email_service, "_send", lambda to, subject, title, parts: mails.append((to, subject, " ".join([title, *parts])))
+        email_service, "_send", lambda to, subject, *content, **blocks: mails.append((to, subject, f"{content}{blocks}"))
     )
     return mails
 
@@ -71,6 +71,8 @@ def test_registration_requires_the_email_link(client, supabase, sent):
     assert register(client).json() == {"requires_email_confirmation": True, "session": None}
     assert supabase.mails[-1]["to"] == EMAIL
     assert supabase.mails[-1]["redirect_to"].endswith("/auth?mode=login")
+    # Un lien « pkce » serait inutilisable : le back ne garde pas le secret associé.
+    assert not supabase.saw_pkce
     assert login(client).status_code == 403
 
     post(client, "resend-confirmation", email=EMAIL)
@@ -139,6 +141,7 @@ def test_forgotten_password(client, supabase, member, sent):
     assert known.json() == unknown.json()
     assert len(supabase.mails) == 1
     assert supabase.mails[0]["redirect_to"].endswith("/reset-password")
+    assert not supabase.saw_pkce
 
     link = supabase.click_link(supabase.mails[0])
     response = post(client, "reset-password", access_token=link["access_token"], new_password=NEW_PASSWORD)

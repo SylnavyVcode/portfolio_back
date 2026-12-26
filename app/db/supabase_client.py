@@ -23,7 +23,7 @@ import logging
 from functools import lru_cache
 
 import httpx
-from supabase import Client, create_client
+from supabase import Client, ClientOptions, create_client
 
 from app.core.config import get_settings
 
@@ -62,7 +62,12 @@ def get_service_client() -> Client:
 
 def new_anon_client() -> Client:
     settings = get_settings()
-    client = create_client(settings.supabase_url, settings.supabase_anon_key)
+    # « implicit » : le lien reçu par email ramène au site avec son jeton. L'autre
+    # mode (« pkce ») exige un secret gardé par le client qui a fait la demande, or
+    # celui-ci disparaît à la fin de la requête : le lien serait inutilisable.
+    client = create_client(
+        settings.supabase_url, settings.supabase_anon_key, options=ClientOptions(flow_type="implicit")
+    )
     return _disable_http2(client)
 
 

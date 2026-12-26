@@ -2,7 +2,9 @@ fastapi>=0.115,<1
 uvicorn[standard]>=0.30
 pydantic[email]>=2.7
 pydantic-settings>=2.3
-supabase>=2.15,<3
+# Version figée : une version plus récente a changé le type des liens envoyés par
+# email. Relancer les tests, puis « Mot de passe oublié » en ligne, avant de la changer.
+supabase==2.31.0
 PyJWT[crypto]>=2.8
 slowapi>=0.1.9
 httpx>=0.27
