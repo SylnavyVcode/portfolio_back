@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     brevo_api_key: str = ""
     email_sender_name: str = "Valmy Mabika"
     email_sender_address: str = ""
+    # Toujours l'adresse publique : une messagerie ne peut pas charger localhost
+    email_logo_url: str = "https://portfolio-sv-nine.vercel.app/logo-sv.png"
 
     # Paiements
     stripe_secret_key: str = ""

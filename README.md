@@ -194,7 +194,26 @@ Un lien vers une adresse absente de cette liste renvoie sur l'accueil au lieu de
    - `http://localhost:5174/**`
 4. Enregistrez.
 
-### Étape 5 — Tester en local
+### Étape 5 — Supabase : mettre les emails au style du site
+
+Supabase envoie lui-même trois emails, en anglais et sans mise en page par défaut. Leurs modèles, en
+français et avec le logo, sont prêts dans `supabase/email_templates/` : il faut les coller une fois.
+
+1. Ouvrez https://supabase.com/dashboard/project/_/auth/templates
+2. Pour chaque ligne, ouvrez le modèle, remplacez **Subject**, effacez tout le contenu de **Body**
+   (en mode *Source*), collez celui du fichier, puis enregistrez :
+
+   | Modèle Supabase | Sujet à écrire | Fichier à coller |
+   |---|---|---|
+   | Confirm signup | Confirmez votre adresse email | `confirm_signup.html` |
+   | Reset password | Choisissez un nouveau mot de passe | `reset_password.html` |
+   | Change email address | Confirmez votre nouvelle adresse email | `change_email.html` |
+
+Ne modifiez pas ces fichiers à la main. Les textes sont dans `supabase/email_templates/build.py`, la
+mise en page commune à tous les emails dans `app/services/email_layout.py`. Après un changement, lancez
+`.venv/bin/python supabase/email_templates/build.py`, puis recollez les fichiers.
+
+### Étape 6 — Tester en local
 
 Regardez d'abord **quelle adresse affiche `npm run dev`**. Si un autre projet occupe déjà le port 5173,
 Vite prend 5174. Le `.env` du back doit alors suivre :
@@ -206,14 +225,14 @@ CORS_ORIGINS=http://localhost:5173,http://localhost:5174
 
 1. Ouvrez la page `/forgot-password` du site, entrez l'adresse de votre compte et validez **une seule
    fois** : Supabase impose une minute entre deux envois.
-2. Regardez votre boîte et les indésirables. Les emails de Supabase sont en anglais.
+2. Regardez votre boîte et les indésirables.
 3. Cliquez sur le lien, choisissez un mot de passe, connectez-vous.
 4. Un second email, « Votre mot de passe a été modifié », doit arriver : il vient du back.
 
 Le premier email prouve que Supabase est bien réglé (étape 3), le second que le back l'est (étapes 1
 et 2). Avec les clés du projet en ligne, le mot de passe change aussi sur le site en ligne.
 
-### Étape 6 — Vercel : activer les emails du site en ligne
+### Étape 7 — Vercel : activer les emails du site en ligne
 
 Le `.env` ne part jamais en ligne : ses valeurs sont à recopier.
 
@@ -229,9 +248,9 @@ Le `.env` ne part jamais en ligne : ses valeurs sont à recopier.
 
 3. Dans **Deployments**, menu **⋯** du premier déploiement → **Redeploy**. Sans cela, les nouvelles
    valeurs ne sont pas prises en compte.
-4. Refaites le test de l'étape 5 sur le site en ligne.
+4. Refaites le test de l'étape 6 sur le site en ligne.
 
-### Étape 7 — Supabase : exiger la confirmation d'adresse
+### Étape 8 — Supabase : exiger la confirmation d'adresse
 
 **En dernier**, une fois les tests réussis : sinon, les nouveaux inscrits attendraient un lien qui
 n'arrive jamais. Sans cette option, n'importe qui peut s'inscrire avec l'adresse d'un autre.
@@ -252,12 +271,12 @@ n'arrive jamais. Sans cette option, n'importe qui peut s'inscrire avec l'adresse
 
 | Ce que vous voyez | Cause probable | Solution |
 |---|---|---|
-| « Le serveur ne répond pas » sur le site | l'API est arrêtée, ou n'autorise pas l'adresse du site | lancer `./start.sh` ; vérifier `CORS_ORIGINS` (étape 5) |
+| « Le serveur ne répond pas » sur le site | l'API est arrêtée, ou n'autorise pas l'adresse du site | lancer `./start.sh` ; vérifier `CORS_ORIGINS` (étape 6) |
 | « Email envoyé » mais rien n'arrive | adresse sans compte, ou SMTP refusé. Le site affiche toujours ce message, pour ne pas révéler qui a un compte | vérifier l'adresse, les indésirables, puis l'étape 3 |
 | `Envoi d'email impossible` et `401` dans le terminal du back | adresse IP bloquée, ou clé API fausse | étape 2, puis étape 1 |
-| `[email désactivé]` dans le terminal du back | clé API ou expéditeur vide | étape 1, ou étape 6 pour le site en ligne |
+| `[email désactivé]` dans le terminal du back | clé API ou expéditeur vide | étape 1, ou étape 7 pour le site en ligne |
 | Le lien ouvre l'accueil | adresse absente des Redirect URLs | étape 4 |
-| Le lien ouvre `localhost` depuis le site en ligne | `FRONTEND_URL` mal réglée dans Vercel | étape 6 |
+| Le lien ouvre `localhost` depuis le site en ligne | `FRONTEND_URL` mal réglée dans Vercel | étape 7 |
 | « Ce lien a expiré ou a déjà servi » | lien trop ancien ou déjà ouvert | en demander un nouveau |
 
 L'historique des envois se trouve dans Brevo, **Transactional → Email logs**.

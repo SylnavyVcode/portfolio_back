@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Confirmez le changement d'adresse</title>
+</head>
+<body style="margin:0;padding:0;background:#eef0f7;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef0f7">
+    <tr><td align="center" style="padding:32px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <tr><td bgcolor="#15123a" align="center" style="padding:28px 24px;border-radius:16px 16px 0 0;">
+          <a href="https://portfolio-sv-nine.vercel.app" style="text-decoration:none;">
+            <img src="https://portfolio-sv-nine.vercel.app/logo-sv.png" width="168" height="48" alt="Valmy Mabika" style="display:block;border:0;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#ffffff;">
+          </a>
+        </td></tr>
+        <tr><td bgcolor="#c84a0a" style="height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+        <tr><td bgcolor="#ffffff" style="padding:36px 32px;border-radius:0 0 16px 16px;">
+          <h1 style="margin:0 0 20px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;line-height:32px;font-weight:700;color:#15123a;">Confirmez le changement d'adresse</h1>
+          <p style="margin:0 0 16px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:26px;color:#1f2937;">Une nouvelle adresse a été demandée pour votre compte. Confirmez-la pour qu'elle soit prise en compte.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f7f8fc" style="margin:24px 0;border:1px solid #e5e7eb;border-radius:12px;">
+            <tr>
+              <td valign="top" style="padding:12px 0 12px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#6b7280;width:34%;">Adresse actuelle</td>
+              <td valign="top" style="padding:12px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;font-weight:600;word-break:break-word;">{{ .Email }}</td>
+            </tr>
+            <tr>
+              <td valign="top" style="padding:12px 0 12px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#6b7280;width:34%;">Nouvelle adresse</td>
+              <td valign="top" style="padding:12px 18px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;font-weight:600;word-break:break-word;">{{ .NewEmail }}</td>
+            </tr>
+          </table>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;">
+            <tr><td align="center" bgcolor="#c84a0a" style="border-radius:999px;">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 32px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Confirmer le changement</a>
+            </td></tr>
+          </table><p style="margin:0 0 16px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#6b7280;">Le bouton ne marche pas ? Copiez cette adresse dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#c84a0a;word-break:break-all;">{{ .ConfirmationURL }}</a></p><p style="margin:24px 0 0;padding:20px 0 0;border-top:1px solid #e5e7eb;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#6b7280;">Vous n'êtes pas à l'origine de cette demande ? N'ouvrez pas le lien et changez votre mot de passe sans attendre.</p>
+        </td></tr>
+        <tr><td align="center" style="padding:24px 16px;">
+          <p style="margin:0;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#6b7280;">
+            <strong>Valmy Mabika</strong> · Développement web, data et formation<br>
+            <a href="https://portfolio-sv-nine.vercel.app" style="color:#6b7280;">Voir le site</a> · Email envoyé automatiquement
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
