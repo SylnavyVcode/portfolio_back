@@ -8,34 +8,118 @@ panier, paiements (Stripe, cash, mobile money) et emails transactionnels.
 - **Emailing** : Brevo (API transactionnelle)
 - **Paiements** : Stripe Checkout (carte), cash validé par admin, Flutterwave (mobile money)
 
-## Démarrage local
+## Démarrer en local
+
+Trois étapes, dans l'ordre. L'étape 1 ne se fait qu'une fois.
+
+### Étape 1 — Remplir le fichier `.env` (une seule fois)
+
+Le fichier `portfolio_back/.env` contient les clés du projet. Il n'est pas dans git.
+S'il n'existe pas encore, créez-le :
+
+```bash
+cd portfolio_back
+cp -n .env.example .env     # -n : ne remplace jamais un .env déjà rempli
+```
+
+Ouvrez `.env` et remplissez ces **trois lignes obligatoires**, sans espace ni guillemets :
+
+| Ligne dans `.env` | Où trouver la valeur, dans [votre projet Supabase](https://supabase.com/dashboard) |
+|---|---|
+| `SUPABASE_URL` | bouton **Connect** en haut de la page → *Project URL* (`https://xxxx.supabase.co`) |
+| `SUPABASE_ANON_KEY` | **Settings** → **API Keys** → clé *publishable* (`sb_publishable_…`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Settings** → **API Keys** → clé *secret* (`sb_secret_…`, à ne jamais partager) |
+
+Les anciennes clés `anon` et `service_role`, sur la même page, marchent encore, mais Supabase
+annonce leur abandon début 2027.
+
+Le back en ligne a ses propres valeurs pour ces trois lignes : vous pouvez aussi les reprendre dans
+Vercel → projet du back → **Settings** → **Environment Variables**.
+
+Tout le reste du fichier (Stripe, Brevo, Flutterwave) peut rester vide : seuls les
+paiements en ligne et les emails ne marcheront pas.
+
+### Étape 2 — Lancer l'API
+
+```bash
+cd portfolio_back
+./start.sh
+```
+
+Le script installe les dépendances si besoin (une à deux minutes la première fois), signale
+les clés manquantes, puis démarre l'API. **Laissez ce terminal ouvert.** Pour arrêter : `Ctrl+C`.
+Le code et le `.env` sont surveillés : l'API redémarre seule quand vous les enregistrez.
+
+### Étape 3 — Vérifier, puis lancer le site
+
+1. http://localhost:8000/api/health doit afficher `{"status":"ok"}` : l'API tourne.
+2. http://localhost:8000/api/blog doit afficher des articles : les clés Supabase sont bonnes.
+3. Dans un **second terminal**, lancez le site :
+
+   ```bash
+   cd portfolio-frontend
+   npm install      # la première fois seulement
+   npm run dev
+   ```
+
+4. Ouvrez http://localhost:5173. La documentation de l'API est sur http://localhost:8000/api/docs.
+
+> ⚠ Avec les clés de votre projet en ligne, le site local travaille sur les **vraies données**.
+
+### En cas de problème
+
+| Ce que vous voyez | Cause | Solution |
+|---|---|---|
+| `Erreur interne du serveur` sur `/api/blog` | clés Supabase vides ou fausses | reprendre l'étape 1 |
+| `.venv/bin/uvicorn` ou `pip` : *No such file or directory* | le dossier du projet a été déplacé ou renommé | utiliser `./start.sh`, qui n'en dépend pas |
+| `Le port 8000 est déjà utilisé` | l'API tourne déjà dans un autre terminal | l'utiliser, ou `fuser -k 8000/tcp` puis `./start.sh` |
+| `./start.sh` : *Permission denied* | droit d'exécution perdu | `chmod +x start.sh` |
+| Le site affiche une erreur CORS | le site n'est pas sur le port 5173 | ajouter son adresse à `CORS_ORIGINS` dans `.env` |
+
+Sans clés sous la main, on peut lancer le site seul, relié à l'API en ligne :
+`npm run dev:online` dans `portfolio-frontend`.
+
+<details>
+<summary>Démarrer à la main, sans le script</summary>
 
 ```bash
 cd portfolio_back
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env        # puis remplir les clés (voir .env.example, tout y est documenté)
-.venv/bin/uvicorn app.main:app --reload
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.main:app --reload --reload-include .env
 ```
 
-- Swagger : http://localhost:8000/api/docs
-- Santé : http://localhost:8000/api/health
-- Tests : `.venv/bin/python -m pytest tests/ -q`
+</details>
 
-### Base de données (à exécuter une fois, dans le SQL Editor Supabase)
+Tests (aucune clé nécessaire) : `.venv/bin/python -m pytest tests/ -q`
+
+## Préparer la base de données
+
+**À faire seulement pour un nouveau projet Supabase.** Si le site en ligne affiche déjà
+formations et articles, passez cette partie (sauf `seed_blog_data.sql`, s'il manque les
+nouveaux articles).
+
+Dans Supabase → **SQL Editor**, collez puis exécutez le contenu de chaque fichier, dans l'ordre :
 
 1. `supabase/schema.sql` — tables, triggers, politiques RLS.
-2. `supabase/seed_blog.sql` — les 6 premiers articles du blog, puis
-   `supabase/seed_blog_data.sql` — 8 articles data, automatisation, statistiques, tests et web
+2. `supabase/seed_blog.sql` — les 6 premiers articles du blog.
+3. `supabase/seed_blog_data.sql` — 8 articles data, automatisation, statistiques, tests et web
    (généré par `supabase/blog_articles/build_seed.py`, relançable sans doublon).
-3. `supabase/seed_courses.sql` — les 12 formations (prix EUR à ajuster).
-4. Créer votre compte via `/auth` du site, puis vous promouvoir admin :
-   ```sql
-   update public.profiles set role = 'admin'
-   where id = (select id from auth.users where email = 'valmymabika@gmail.com');
-   ```
-5. Supabase Dashboard → Authentication → URL Configuration : renseigner la
-   Site URL (URL du front) et ajouter `<front>/reset-password` aux Redirect URLs.
+4. `supabase/seed_courses.sql` — les 12 formations (prix EUR à ajuster).
+
+Puis, toujours dans Supabase, **Authentication → URL Configuration** : renseignez la
+Site URL (adresse du front) et ajoutez `<front>/reset-password` aux Redirect URLs.
+
+### Devenir administrateur
+
+Créez votre compte sur la page `/auth` du site, puis exécutez dans le SQL Editor :
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'valmymabika@gmail.com');
+```
+
+Déconnectez-vous puis reconnectez-vous : les onglets Blog, Catalogue et Ventes apparaissent.
 
 ## Structure
 
@@ -50,8 +134,9 @@ portfolio_back/
 │   ├── routers/            # auth, blog, courses, cart, enrollments, payments, admin
 │   ├── schemas/            # modèles Pydantic
 │   └── services/           # email (Brevo), stripe, flutterwave
+├── start.sh                # démarrage local
 ├── supabase/               # schema.sql + seeds
-└── tests/                  # pytest (49+ tests, sans dépendance réseau)
+└── tests/                  # pytest, sans dépendance réseau
 ```
 
 ## API — résumé des endpoints
