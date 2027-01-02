@@ -94,7 +94,7 @@ def send_welcome(to_email: str, full_name: str) -> None:
     first_name = escape((full_name or "").strip())
     _send(
         to_email,
-        "Bienvenue sur le site de Valmy Mabika",
+        "Bienvenue chez Motango SV",
         f"Bienvenue, {first_name} !" if first_name else "Bienvenue !",
         [
             "Votre compte est créé.",

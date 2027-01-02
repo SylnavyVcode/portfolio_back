@@ -33,7 +33,7 @@ def create_payment_link(
     customer_email: str,
     customer_name: str = "",
     phone_number: str | None = None,
-    description: str = "Formations Valmy Mabika",
+    description: str = "Formations Motango SV",
 ) -> str:
     """Crée un paiement hébergé et retourne l'URL de redirection.
 
@@ -55,7 +55,7 @@ def create_payment_link(
             "currency": "XAF",
             "redirect_url": f"{settings.frontend_url}/admin?tab=orders&payment=success",
             "customer": customer,
-            "customizations": {"title": "Valmy Mabika — Formations", "description": description},
+            "customizations": {"title": "Motango SV — Formations", "description": description},
         },
         timeout=TIMEOUT_SECONDS,
     )
