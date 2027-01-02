@@ -109,6 +109,9 @@ Dans Supabase → **SQL Editor**, collez puis exécutez le contenu de chaque fic
 
 Puis suivez « Activer les emails » ci-dessous.
 
+**Projet Supabase déjà en service :** exécutez seulement les fichiers `supabase/migration_*.sql` que
+vous n'avez pas encore passés. Le dernier est `migration_activities.sql` (« Mes activités » du portfolio).
+
 ### Devenir administrateur
 
 Créez votre compte sur la page `/auth` du site, puis exécutez dans le SQL Editor :
@@ -291,7 +294,7 @@ portfolio_back/
 │   ├── core/               # config (.env), JWT Supabase, rate limiting
 │   ├── db/                 # clients Supabase (anon + service_role)
 │   ├── dependencies.py     # get_current_user, require_admin
-│   ├── routers/            # auth, blog, courses, cart, enrollments, payments, admin
+│   ├── routers/            # auth, blog, activities, courses, cart, enrollments, payments, admin
 │   ├── schemas/            # modèles Pydantic
 │   └── services/           # email (Brevo), stripe, flutterwave
 ├── start.sh                # démarrage local
@@ -336,6 +339,10 @@ Swagger généré automatiquement sur `/api/docs`. Niveaux d'accès :
 | GET | `/{slug}/lessons` | Contenu complet des leçons | Inscrit (enrollment actif) ou Admin |
 | GET | `/{slug}/lessons/{id}` | Une leçon (les aperçus gratuits passent sans enrollment) | Connecté |
 
+### Activités du portfolio — `/api/activities`
+
+`GET /?limit=50` — activités publiées, de la plus récente à la plus ancienne (Public).
+
 ### Panier — `/api/cart` (Connecté)
 
 `GET /` · `POST /items {course_slug}` · `DELETE /items/{course_slug}` · `DELETE /`
@@ -356,6 +363,7 @@ Chaque réponse renvoie le panier enrichi (formations + sous-total).
 ### Admin — `/api/admin` (Admin uniquement)
 
 - **Blog** : `GET /blog` (brouillons inclus), `POST /blog`, `PUT /blog/{id}`, `DELETE /blog/{id}`
+- **Activités** : `GET/POST /activities`, `PUT/DELETE /activities/{id}`
 - **Formations** : `GET/POST /courses`, `PUT/DELETE /courses/{id}`
 - **Leçons** : `GET/POST /courses/{id}/lessons`, `PUT/DELETE /lessons/{id}`
 - **Commandes** : `GET /orders?status=...`, `POST /orders/{id}/validate-cash`
@@ -408,6 +416,9 @@ puis redéployer.
 - [ ] `/blog` liste les articles publiés (pas les brouillons)
 - [ ] Création d'un brouillon en admin → invisible au public → publication → visible
 - [ ] Modification et suppression d'un article
+
+**Mes activités**
+- [ ] Une activité en brouillon n'apparaît pas sur `/portfolio` ; publiée, elle apparaît à sa date
 
 **Formations**
 - [ ] Catalogue affiché avec prix en €, filtres et recherche fonctionnels
