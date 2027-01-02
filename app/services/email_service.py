@@ -17,7 +17,7 @@ from html import escape
 import httpx
 
 from app.core.config import get_settings
-from app.services.email_layout import ORANGE, render_email
+from app.services.email_layout import LATERITE, render_email
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ def _url(path: str) -> str:
 
 
 def _link(path: str, label: str) -> str:
-    return f'<a href="{_url(path)}" style="color:{ORANGE};">{label}</a>'
+    return f'<a href="{_url(path)}" style="color:{LATERITE};">{label}</a>'
 
 
 def _now() -> str:

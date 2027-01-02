@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     email_sender_name: str = "Valmy Mabika"
     email_sender_address: str = ""
     # Toujours l'adresse publique : une messagerie ne peut pas charger localhost
-    email_logo_url: str = "https://portfolio-sv-nine.vercel.app/logo-sv.png"
+    email_logo_url: str = "https://portfolio-sv-nine.vercel.app/marque/motango-sv-email.png"
 
     # Paiements
     stripe_secret_key: str = ""

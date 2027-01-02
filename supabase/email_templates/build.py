@@ -48,7 +48,7 @@ TEMPLATES = {
 if __name__ == "__main__":
     for name, content in TEMPLATES.items():
         html = render_email(
-            **content, logo_url=f"{SITE_URL}/logo-sv.png", site_url=SITE_URL, sender_name="Valmy Mabika", show_link=True
+            **content, logo_url=f"{SITE_URL}/marque/motango-sv-email.png", site_url=SITE_URL, sender_name="Valmy Mabika", show_link=True
         )
         (HERE / f"{name}.html").write_text(html, encoding="utf-8")
         print(f"{name}.html")
